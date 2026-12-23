@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gatewright · Security and data handling</title>
+  <meta name="description" content="How Gatewright keeps AI agents from harming your client's systems: threat model, what we log, where data stays, no training on client data, source handed over.">
+  <style>
+    :root { --bg:#0f1115; --panel:#171a21; --text:#e8eaf0; --muted:#9aa3b2; --accent:#4fb3ff; --line:#262b35; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.6 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width:860px; margin:0 auto; padding:56px 24px 80px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:56px; }
+    .logo { font-weight:700; letter-spacing:.02em; }
+    .logo a { color:inherit; text-decoration:none; }
+    .logo span { color:var(--accent); }
+    nav a { color:var(--muted); text-decoration:none; margin-left:20px; font-size:15px; }
+    h1 { font-size:36px; line-height:1.15; margin:0 0 16px; letter-spacing:-.01em; }
+    h2 { font-size:22px; margin:44px 0 12px; }
+    p.lead { font-size:19px; color:var(--muted); max-width:680px; }
+    a { color:var(--accent); }
+    table { width:100%; border-collapse:collapse; font-size:15px; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    ul, ol { padding-left:20px; }
+    li { margin-bottom:6px; }
+    .note { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px; color:var(--muted); font-size:15px; }
+    footer { margin-top:64px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:20px; }
+    code { background:var(--panel); padding:2px 6px; border-radius:4px; font-size:14px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo"><a href="./">Gate<span>wright</span></a></div>
+    <nav><a href="./#what">What we deliver</a><a href="./#packages">Packages</a><a href="./#contact">Contact</a></nav>
+  </header>
+
+  <h1>Security and data handling</h1>
+  <p class="lead">An agent that can read an order is useful. An agent that can change one without anybody looking is a liability. This page says, in plain words, what we build to stop that, what we record, where your client's data stays, and what you keep when the engagement ends.</p>
+
+  <h2>The threat model we design for</h2>
+  <p>Every connector we deliver assumes four things can go wrong, and is built so that each one is contained:</p>
+  <table>
+    <tr><th>What goes wrong</th><th>What contains it</th></tr>
+    <tr><td>The agent is wrong. The model misreads an 850, picks the wrong order or hallucinates a quantity.</td><td>No write reaches the system directly. Every write is a dry-run first: the agent gets a preview and a queue item, and a person on your client's side approves or rejects it.</td></tr>
+    <tr><td>The agent is manipulated. A prompt injection in a document or an email tells it to cancel orders or send a 997 to the wrong partner.</td><td>Same approval gate, plus per-tool scopes: an agent granted read and draft scopes cannot call a send tool at all. The attempt fails with a 403 and is logged.</td></tr>
+    <tr><td>The agent's credentials leak. A token ends up in a log, a prompt or a screenshot.</td><td>Agents authenticate with OAuth 2.1 and PKCE, one client per agent, tokens scoped per tool and bound to the gateway. The upstream system's own credentials live in the gateway's secret store and never reach the agent.</td></tr>
+    <tr><td>Nobody can say what happened. An auditor, a trading partner or the client asks what the agent did on Tuesday.</td><td>An append-only audit log records every call, denial, proposal, approval, rejection and execution: which client, which tool, a hash of the arguments, when, and the outcome. Exportable as JSON Lines.</td></tr>
+  </table>
+
+  <h2>Controls on every write</h2>
+  <ol>
+    <li><strong>Scope check.</strong> Each tool has exactly one scope. Holding a token is not enough; the token must carry that scope. Read and write scopes are separate, so an agent can look at invoices without being able to change an order.</li>
+    <li><strong>Dry-run.</strong> A write tool never calls the upstream with the write. It returns the exact request that would be sent and, where the system allows, the current record and a field-by-field diff.</li>
+    <li><strong>Approval.</strong> The proposal lands in a queue. Approve and reject use a separate credential held by your client's approver, not the agent's token. An agent can see the status of its own proposals and nothing else; it can never approve its own change.</li>
+    <li><strong>Single execution.</strong> An approved item is marked executed before the upstream call is made, so a retried approval cannot run twice.</li>
+    <li><strong>Audit entry.</strong> Each step above writes its own entry, including the denials.</li>
+  </ol>
+
+  <h2>What we log, and what we do not</h2>
+  <table>
+    <tr><th>Recorded in the audit log</th><th>Deliberately kept out of it</th></tr>
+    <tr><td>Event type, OAuth client id, user id, tool name, scope, a SHA-256 hash of the arguments, timestamp, outcome, and a reference to the approval item.</td><td>The arguments and payloads themselves. They live on the approval item in the client's store, so the log can be shipped to a less trusted place (a SIEM, an auditor) without carrying order data.</td></tr>
+  </table>
+  <p>Retention is set per engagement, in the client's own store, and written into the scope document.</p>
+
+  <h2>Where the data stays</h2>
+  <ul>
+    <li><strong>Default: the client's environment.</strong> Code lives in their repository and runs in their cloud account (Cloudflare Workers, AWS, Azure, MuleSoft CloudHub, or on-premises) from day one. We work through access the client grants and can revoke.</li>
+    <li><strong>If you prefer we host a pilot,</strong> it runs in an isolated account with demo or sandbox data only, and is deleted at handover.</li>
+    <li><strong>Trading-partner connections are untouched.</strong> Your client's AS2, VAN or SFTP setups stay exactly where they are. The gateway sits beside them and only hands an approved document to the existing connector.</li>
+    <li><strong>Nothing is used for training.</strong> We do not train models on client data, and we do not send client data to a model provider unless that is part of the agreed design, in which case the provider, the region and the data-retention setting are named in the scope document.</li>
+    <li><strong>No telemetry to us.</strong> Delivered connectors do not phone home. Monitoring under a retainer uses the client's own logs and dashboards.</li>
+  </ul>
+
+  <h2>What you keep</h2>
+  <ul>
+    <li>The full source, in your or your client's repository, under your name. No lock-in and no proprietary runtime.</li>
+    <li>A README, a runbook, and the written acceptance tests with their results.</li>
+    <li>A 30-day fix window after acceptance.</li>
+    <li>Secrets are generated inside the client's environment, rotated at handover, and never held by us afterwards.</li>
+  </ul>
+
+  <h2>Working with us</h2>
+  <ul>
+    <li>We sign your NDA before any client data or credentials are shared.</li>
+    <li>Access is to sandboxes first; production access only when the scope says so, through named accounts the client controls.</li>
+    <li>Every write the agent proposes during the engagement goes through the same approval gate we deliver. We do not take shortcuts in our own build.</li>
+    <li>We reply to a reported security issue within one working day.</li>
+  </ul>
+
+  <h2>See it rather than read it</h2>
+  <p>The same controls are implemented in our open-source reference gateway, including a sample X12 feed: an agent reads an 850, finds the invoice exceptions, drafts a 997, and the draft waits for approval before anything is sent. Source and tests: <a href="https://github.com/gatewright-hq/governed-mcp-gateway">github.com/gatewright-hq/governed-mcp-gateway</a>.</p>
+
+  <div class="note">The reference implementation is a demonstration, and its README lists what to replace for production (a real login on the consent page, a transactional store for the execute-once guard, rate limiting, per-user tenancy). Every delivered connector includes those for the client's environment; they are listed in the scope document as acceptance tests.</div>
+
+  <h2 id="contact">Questions</h2>
+  <p>Security questionnaires are welcome. Email <a href="mailto:team.gatewright@gmail.com">team.gatewright@gmail.com</a>.</p>
+
+  <footer>Gatewright · Enterprise integration for the agent era · India-based, working US mornings and EU afternoons.</footer>
+</main>
+</body>
+</html>
