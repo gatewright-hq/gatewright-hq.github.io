@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gatewright · Agent-ready integration for agencies</title>
+  <meta name="description" content="Governed MCP servers and APIs over the systems your clients already run. OAuth, scopes, dry-run writes and an approval gate on every write. White-label, fixed scope, 1 to 3 weeks.">
+  <style>
+    :root { --bg:#0f1115; --panel:#171a21; --text:#e8eaf0; --muted:#9aa3b2; --accent:#4fb3ff; --line:#262b35; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:16px/1.6 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+    main { max-width:860px; margin:0 auto; padding:56px 24px 80px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:64px; }
+    .logo { font-weight:700; letter-spacing:.02em; }
+    .logo span { color:var(--accent); }
+    nav a { color:var(--muted); text-decoration:none; margin-left:20px; font-size:15px; }
+    h1 { font-size:40px; line-height:1.15; margin:0 0 16px; letter-spacing:-.01em; }
+    h2 { font-size:22px; margin:48px 0 12px; }
+    p.lead { font-size:19px; color:var(--muted); max-width:640px; }
+    .cta { display:inline-block; margin-top:20px; padding:12px 20px; background:var(--accent); color:#06131f; border-radius:8px; font-weight:600; text-decoration:none; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px; }
+    .card h3 { margin:0 0 6px; font-size:16px; }
+    .card p { margin:0; color:var(--muted); font-size:15px; }
+    table { width:100%; border-collapse:collapse; font-size:15px; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    ol { padding-left:20px; }
+    footer { margin-top:64px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:20px; }
+    code { background:var(--panel); padding:2px 6px; border-radius:4px; font-size:14px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">Gate<span>wright</span></div>
+    <nav><a href="#what">What we deliver</a><a href="#packages">Packages</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <h1>Your clients want AI agents.<br>Their EDI and ERP were never built for them.</h1>
+  <p class="lead">We build the governed layer between the agent and the X12 or EDIFACT feed, the ERP and the CRM: MCP servers and APIs with OAuth, scopes, dry-run writes and an approval gate on every write. Delivered under your brand, fixed scope, in one to three weeks.</p>
+  <a class="cta" href="#contact">Talk to us about a pilot</a>
+
+  <h2 id="what">What we deliver</h2>
+  <div class="grid">
+    <div class="card"><h3>EDI, readable by agents</h3><p>X12 850/810/856/997 and EDIFACT ORDERS/INVOIC/DESADV over AS2 or SFTP, exposed as tools: read any partner's documents, flag exceptions, draft a 997 or an invoice match. Nothing is sent without an approval.</p></div>
+    <div class="card"><h3>Governed MCP servers</h3><p>Over MuleSoft, Salesforce, SAP, NetSuite, Dynamics and custom ERPs. Read tools, scoped writes, tests, docs.</p></div>
+    <div class="card"><h3>Controls on every write</h3><p>OAuth 2.1 with PKCE, per-tool scopes, dry-run first, an approval queue your client's team actions, and an audit log they can show an auditor.</p></div>
+    <div class="card"><h3>White-label delivery</h3><p>Your brand on the deliverable, your relationship with the client. We stay behind it. Fixed price agreed before you quote.</p></div>
+    <div class="card"><h3>Open-source reference</h3><p>Inspect the gateway pattern before you trust us, including a sample X12 feed going through approval. Source: <a href="https://github.com/gatewright-hq/governed-mcp-gateway" style="color:var(--accent)">github.com/gatewright-hq/governed-mcp-gateway</a>.</p></div>
+  </div>
+
+  <h2 id="packages">Packages</h2>
+  <table>
+    <tr><th>Package</th><th>Covers</th><th>Delivery</th><th>Band (USD)</th></tr>
+    <tr><td>Pilot</td><td>One system or one EDI partner feed, one read-and-write use case, approval gate, demo</td><td>1 week</td><td>500 to 1,500</td></tr>
+    <tr><td>Connector</td><td>One system, full read tools, scoped writes, OAuth, tests, docs</td><td>1 to 2 weeks</td><td>2,500 to 5,000</td></tr>
+    <tr><td>Gateway</td><td>Several systems, per-user scopes, approval workflow, monitoring, handover</td><td>2 to 4 weeks</td><td>5,000 to 12,000</td></tr>
+    <tr><td>Retainer</td><td>Monitoring, changes and support for live connectors</td><td>Monthly</td><td>800 to 2,500</td></tr>
+  </table>
+
+  <h2>How an engagement runs</h2>
+  <ol>
+    <li><strong>30-minute scoping call:</strong> systems, use case, who approves writes, where data must stay.</li>
+    <li><strong>Written scope,</strong> signed before any work: tools, controls, acceptance tests, price, dates.</li>
+    <li><strong>Build</strong> in the client's environment or ours. Data stays where the client wants it. Nothing is used for training.</li>
+    <li><strong>Acceptance</strong> by you and the client against the written tests. We fix until they pass.</li>
+    <li><strong>Handover:</strong> source, README, runbook, 30-day fix window.</li>
+  </ol>
+
+  <h2 id="contact">Contact</h2>
+  <p>Email <a href="mailto:team.gatewright@gmail.com" style="color:var(--accent)">team.gatewright@gmail.com</a> with the systems involved and what the agent should be able to do. We reply within one working day with whether it is a fit and a price band.</p>
+
+  <footer>Gatewright · Enterprise integration for the agent era · India-based, working US mornings and EU afternoons.</footer>
+</main>
+</body>
+</html>
