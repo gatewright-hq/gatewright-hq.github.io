@@ -26,6 +26,7 @@
     th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
     th { color:var(--muted); font-weight:600; }
     ol { padding-left:20px; }
+    video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:var(--panel); border:1px solid var(--line); border-radius:10px; }
     footer { margin-top:64px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:20px; }
     code { background:var(--panel); padding:2px 6px; border-radius:4px; font-size:14px; }
   </style>
@@ -40,6 +41,13 @@
   <h1>Your clients want AI agents.<br>Their EDI and ERP were never built for them.</h1>
   <p class="lead">We build the governed layer between the agent and the X12 or EDIFACT feed, the ERP and the CRM: MCP servers and APIs with OAuth, scopes, dry-run writes and an approval gate on every write. Delivered under your brand, fixed scope, in one to three weeks.</p>
   <a class="cta" href="#contact">Talk to us about a pilot</a>
+
+  <h2 id="walkthrough">See it work, in under two minutes</h2>
+  <p style="color:var(--muted)">An agent finds two mistakes on an invoice, drafts a reply, and is stopped until a person approves it. Sample data, scripted run, real output from the open-source gateway.</p>
+  <video controls playsinline preload="none" poster="walkthrough.jpg" width="1920" height="1080" aria-label="Narrated, captioned walkthrough of the Gatewright gateway">
+    <source src="walkthrough.mp4" type="video/mp4">
+    <a href="walkthrough.mp4" style="color:var(--accent)">Download the walkthrough video</a>
+  </video>
 
   <h2 id="what">What we deliver</h2>
   <div class="grid">
